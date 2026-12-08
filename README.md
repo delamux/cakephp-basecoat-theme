@@ -683,8 +683,8 @@ Config: `version` (basecoat-css, default `1.1.0`), `style` (`vega`, `nova`, `lum
 
 **Colour schemes.** `colorScheme` loads a stylesheet after the Basecoat CSS that sets only the
 Basecoat colour tokens (`--background`, `--primary`, `--sidebar`, `--chart-1`…), for light and `.dark`.
-Layout, radius and fonts stay Basecoat's. Bundled: `gentelella` (navy sidebar, green accent, with a
-matching dark mode). Any other value is your own stylesheet:
+Layout, radius and fonts stay Basecoat's. Bundled: `gentelella` (Gentelella v4: navy sidebar in both
+modes, green accent, light and dark content). Any other value is your own stylesheet:
 
 ```php
 $this->addHelper('BasecoatTheme.Theme', ['colorScheme' => 'gentelella']);
@@ -695,18 +695,23 @@ $this->addHelper('BasecoatTheme.Theme', ['colorScheme' => 'brand']);   // webroo
 ```
 
 The Gentelella colours are adjusted where needed for WCAG AA text contrast (dark text on the
-green, slightly darker body/muted text and red).
+green, darker muted and secondary text in light mode, a lighter red in dark mode).
 
 `colorSchemeExtras` (`true` / `false`, or `BasecoatTheme.colorSchemeExtras`) also loads the bundled
-scheme's optional rules for the full Gentelella look: near-square corners (`--radius: 0.25rem`),
-Helvetica Neue / Roboto, a green bar on the active sidebar item, the grey top bar (the layout
-header has class `topbar`) and an underline under card titles. They are unlayered, so they win over
-Tailwind utilities on those elements. Turn off the Geist web font you no longer use:
+scheme's optional rules for the full Gentelella v4 look: near-square corners (`--radius: 0.25rem`),
+Inter, a white top bar (the layout header has class `topbar`), uppercase sidebar section titles, a
+darker edge on primary buttons and tinted table headers. It also adds `--success`, `--info` and
+`--warning` and a few classes: `status` + `status-paid` / `status-processing` / `status-pending` /
+`status-cancelled` (text with a coloured dot) and `badge-hot` / `badge-new` (soft badges). The rules
+are unlayered, so they win over Tailwind utilities on those elements. Load Inter instead of Geist:
 
 ```php
 'BasecoatTheme' => ['colorScheme' => 'gentelella', 'colorSchemeExtras' => true],
 // AppView
-$this->addHelper('BasecoatTheme.Theme', ['font' => false]);
+$this->addHelper('BasecoatTheme.Theme', [
+    'font' => 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap',
+    'fontFamily' => '"Inter", ui-sans-serif, system-ui, sans-serif',
+]);
 ```
 
 For production, compile Tailwind yourself with `basecoat-css` and disable the browser build:
