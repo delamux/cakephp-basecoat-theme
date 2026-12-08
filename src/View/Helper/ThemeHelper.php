@@ -45,7 +45,7 @@ class ThemeHelper extends AbstractComponentHelper
      *
      * @var list<string>
      */
-    public const COLOR_SCHEMES = ['gentelella'];
+    public const COLOR_SCHEMES = ['gentelella', 'gentelella-classic'];
 
     /**
      * Default configuration.

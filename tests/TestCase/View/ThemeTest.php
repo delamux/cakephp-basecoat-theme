@@ -203,7 +203,14 @@ class ThemeTest extends TestCase
             . '<link rel="stylesheet" href="/basecoat_theme/css/schemes/gentelella-extras.css">',
             $on->css(),
         );
-        $this->assertFileExists(dirname(__DIR__, 3) . '/webroot/css/schemes/gentelella-extras.css');
+        foreach (ThemeHelper::COLOR_SCHEMES as $name) {
+            $this->assertFileExists(dirname(__DIR__, 3) . "/webroot/css/schemes/{$name}.css");
+            $this->assertFileExists(dirname(__DIR__, 3) . "/webroot/css/schemes/{$name}-extras.css");
+        }
+
+        $classic = new ThemeHelper(new View($this->request), $base + ['colorScheme' => 'gentelella-classic', 'colorSchemeExtras' => true]);
+        $this->assertSame('BasecoatTheme.schemes/gentelella-classic', $classic->colorSchemeCss());
+        $this->assertSame('BasecoatTheme.schemes/gentelella-classic-extras', $classic->colorSchemeExtrasCss());
 
         // Own stylesheets have no bundled extras
         $own = new ThemeHelper(new View($this->request), $base + ['colorScheme' => 'brand', 'colorSchemeExtras' => true]);

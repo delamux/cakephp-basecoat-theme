@@ -683,8 +683,13 @@ Config: `version` (basecoat-css, default `1.1.0`), `style` (`vega`, `nova`, `lum
 
 **Colour schemes.** `colorScheme` loads a stylesheet after the Basecoat CSS that sets only the
 Basecoat colour tokens (`--background`, `--primary`, `--sidebar`, `--chart-1`…), for light and `.dark`.
-Layout, radius and fonts stay Basecoat's. Bundled: `gentelella` (Gentelella v4: navy sidebar in both
-modes, green accent, light and dark content). Any other value is your own stylesheet:
+Layout, radius and fonts stay Basecoat's. Bundled:
+
+- `gentelella`: Gentelella v4, navy sidebar in both modes, `#47BA9C` green, light and dark content.
+- `gentelella-classic`: Gentelella 1.x, `#2A3F54` navy sidebar, `#1ABB9C` green, grey content; the
+  dark mode is derived from the same palette.
+
+Any other value is your own stylesheet:
 
 ```php
 $this->addHelper('BasecoatTheme.Theme', ['colorScheme' => 'gentelella']);
@@ -704,6 +709,10 @@ darker edge on primary buttons and tinted table headers. It also adds `--success
 `--warning` and a few classes: `status` + `status-paid` / `status-processing` / `status-pending` /
 `status-cancelled` (text with a coloured dot) and `badge-hot` / `badge-new` (soft badges). The rules
 are unlayered, so they win over Tailwind utilities on those elements. Load Inter instead of Geist:
+
+`gentelella-classic` has its own extras: the same corners, Helvetica Neue / Roboto (set `'font' => false`
+instead of loading Inter), a green bar on the active sidebar item, a grey top bar and an underline
+under card titles.
 
 ```php
 'BasecoatTheme' => ['colorScheme' => 'gentelella', 'colorSchemeExtras' => true],
