@@ -57,6 +57,8 @@ class ThemeHelper extends AbstractComponentHelper
  * - `colorScheme`: Colour scheme loaded after the Basecoat CSS: a bundled one (see `COLOR_SCHEMES`,
  *   e.g. `gentelella`), your own stylesheet path, or null (Basecoat colours). Falls back to
  *   `Configure::read('BasecoatTheme.colorScheme')`.
+ * - `colorSchemeExtras`: Also load the bundled scheme's extras (`schemes/{name}-extras.css`: radius, font,
+ *   layout details). Falls back to `Configure::read('BasecoatTheme.colorSchemeExtras')`.
      * - `tailwindBrowser`: URL of the Tailwind v4 browser build, or false.
      * - `tailwindTheme`: Inject the `@theme` token mapping for the browser build.
      * - `font`: Google Fonts stylesheet URL (false to disable) and `fontFamily`.
@@ -73,6 +75,7 @@ class ThemeHelper extends AbstractComponentHelper
         'style' => null,
         'css' => null,
         'colorScheme' => null,
+        'colorSchemeExtras' => null,
         'tailwindBrowser' => 'https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.2.4',
         'tailwindTheme' => true,
         'font' => 'https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap',
@@ -155,6 +158,10 @@ class ThemeHelper extends AbstractComponentHelper
         $scheme = $this->colorSchemeCss();
         if ($scheme !== null) {
             $out .= (string)$this->Html->css($scheme, ['block' => $block]);
+        }
+        $extras = $this->colorSchemeExtrasCss();
+        if ($extras !== null) {
+            $out .= (string)$this->Html->css($extras, ['block' => $block]);
         }
 
         if ($this->getConfig('tailwindBrowser') && $this->getConfig('tailwindTheme')) {
@@ -280,6 +287,22 @@ class ThemeHelper extends AbstractComponentHelper
         }
 
         return in_array($scheme, self::COLOR_SCHEMES, true) ? 'BasecoatTheme.schemes/' . $scheme : $scheme;
+    }
+
+    /**
+     * Extras stylesheet of the bundled colour scheme, or null when disabled or not bundled.
+     *
+     * @return string|null
+     */
+    public function colorSchemeExtrasCss(): ?string
+    {
+        $scheme = $this->getConfig('colorScheme') ?? Configure::read('BasecoatTheme.colorScheme');
+        $extras = $this->getConfig('colorSchemeExtras') ?? Configure::read('BasecoatTheme.colorSchemeExtras', false);
+        if (!$extras || !in_array($scheme, self::COLOR_SCHEMES, true)) {
+            return null;
+        }
+
+        return 'BasecoatTheme.schemes/' . $scheme . '-extras';
     }
 
     /**

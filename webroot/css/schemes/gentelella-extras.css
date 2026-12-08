@@ -1,0 +1,64 @@
+/*
+ * Gentelella extras for Basecoat UI (optional, needs the gentelella colour scheme).
+ *
+ * Loaded after schemes/gentelella.css when ThemeHelper has `'colorSchemeExtras' => true`.
+ * Adds the Gentelella look beyond colours: square corners, Helvetica/Roboto, the green bar on the
+ * active menu item, the grey top bar and the panel title underline.
+ *
+ * These rules are unlayered on purpose: they must win over Tailwind utilities on the same
+ * elements (e.g. the layout header's `bg-background/90`).
+ */
+
+:root {
+  --radius: 0.25rem;
+  /* Tailwind's own scale (rounded-xl on cards and the main panel) does not follow --radius */
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 2px);
+  --radius-2xl: calc(var(--radius) + 4px);
+  --font-sans: "Helvetica Neue", Roboto, Arial, "Droid Sans", sans-serif;
+
+  --gt-active-bar: #1ABB9C;
+  --gt-site-title: #ECF0F1;
+  --gt-topbar: #EDEDED;
+  --gt-topbar-border: #D9DEE4;
+  --gt-panel-title-border: #E6E9ED;
+}
+
+.dark {
+  --gt-active-bar: #1ABB9C;
+  --gt-site-title: #ECF0F1;
+  --gt-topbar: #243443;
+  --gt-topbar-border: #2F4254;
+  --gt-panel-title-border: #2F4254;
+}
+
+/* Font: the Tailwind `font-sans` utility is inlined, so point it back at the variable */
+body,
+.font-sans {
+  font-family: var(--font-sans);
+}
+
+/* Active menu item: green bar on the right */
+.sidebar > nav li > :is(a, button):is([aria-current="page"], [data-active="true"]) {
+  box-shadow: inset -5px 0 0 var(--gt-active-bar);
+  text-shadow: rgba(0, 0, 0, 0.25) 0 -1px 0;
+}
+
+/* Site title in the sidebar header */
+.sidebar > nav > header {
+  color: var(--gt-site-title);
+}
+
+/* Top bar (the layout header has class="topbar") */
+.topbar {
+  background: var(--gt-topbar);
+  border-bottom: 1px solid var(--gt-topbar-border);
+  color: var(--foreground);
+  backdrop-filter: none;
+}
+
+/* Panel title underline (.x_title) */
+.card > header {
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid var(--gt-panel-title-border);
+}

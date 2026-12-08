@@ -188,4 +188,33 @@ class ThemeTest extends TestCase
             Configure::delete('BasecoatTheme.colorScheme');
         }
     }
+
+    public function testColorSchemeExtrasAreOptIn(): void
+    {
+        $base = ['tailwindBrowser' => false, 'font' => false, 'version' => '1.0.0'];
+
+        $off = new ThemeHelper(new View($this->request), $base + ['colorScheme' => 'gentelella']);
+        $this->assertNull($off->colorSchemeExtrasCss());
+        $this->assertStringNotContainsString('extras', $off->css());
+
+        $on = new ThemeHelper(new View($this->request), $base + ['colorScheme' => 'gentelella', 'colorSchemeExtras' => true]);
+        $this->assertStringEndsWith(
+            '<link rel="stylesheet" href="/basecoat_theme/css/schemes/gentelella.css">'
+            . '<link rel="stylesheet" href="/basecoat_theme/css/schemes/gentelella-extras.css">',
+            $on->css(),
+        );
+        $this->assertFileExists(dirname(__DIR__, 3) . '/webroot/css/schemes/gentelella-extras.css');
+
+        // Own stylesheets have no bundled extras
+        $own = new ThemeHelper(new View($this->request), $base + ['colorScheme' => 'brand', 'colorSchemeExtras' => true]);
+        $this->assertNull($own->colorSchemeExtrasCss());
+
+        Configure::write('BasecoatTheme', ['colorScheme' => 'gentelella', 'colorSchemeExtras' => true]);
+        try {
+            $fromConfig = new ThemeHelper(new View($this->request), $base);
+            $this->assertSame('BasecoatTheme.schemes/gentelella-extras', $fromConfig->colorSchemeExtrasCss());
+        } finally {
+            Configure::delete('BasecoatTheme');
+        }
+    }
 }

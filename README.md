@@ -697,6 +697,18 @@ $this->addHelper('BasecoatTheme.Theme', ['colorScheme' => 'brand']);   // webroo
 The Gentelella colours are adjusted where needed for WCAG AA text contrast (dark text on the
 green, slightly darker body/muted text and red).
 
+`colorSchemeExtras` (`true` / `false`, or `BasecoatTheme.colorSchemeExtras`) also loads the bundled
+scheme's optional rules for the full Gentelella look: near-square corners (`--radius: 0.25rem`),
+Helvetica Neue / Roboto, a green bar on the active sidebar item, the grey top bar (the layout
+header has class `topbar`) and an underline under card titles. They are unlayered, so they win over
+Tailwind utilities on those elements. Turn off the Geist web font you no longer use:
+
+```php
+'BasecoatTheme' => ['colorScheme' => 'gentelella', 'colorSchemeExtras' => true],
+// AppView
+$this->addHelper('BasecoatTheme.Theme', ['font' => false]);
+```
+
 For production, compile Tailwind yourself with `basecoat-css` and disable the browser build:
 
 ```php
