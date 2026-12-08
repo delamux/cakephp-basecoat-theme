@@ -12,6 +12,7 @@
  * @var bool $charts Whether Chart.js is needed.
  * @var string $catalogAssets Highlight.js and catalog CSS/JS tags.
  * @var string $pageAssets Tags the examples of this page added to the view blocks.
+ * @var string $schemeSelect Colour scheme switcher.
  */
 $header = sprintf(
     '<a href="%s" class="flex items-center gap-2 px-2 py-1.5 text-base font-semibold">%s<span>%s</span></a>',
@@ -39,6 +40,7 @@ $header = sprintf(
         <span class="mx-1 h-4 w-px bg-border" aria-hidden="true"></span>
         <h1 class="min-w-0 flex-1 truncate text-base font-medium"><?= h($title) ?></h1>
         <div class="ml-auto flex shrink-0 items-center gap-1">
+            <?= $schemeSelect ?>
             <?= $this->Theme->toggle() ?>
         </div>
     </header>

@@ -173,6 +173,29 @@ class CatalogBuilderTest extends TestCase
         $this->assertSame([], $duplicates);
     }
 
+    public function testColorSchemeSwitcher(): void
+    {
+        $this->build();
+
+        foreach (\BasecoatTheme\View\Helper\ThemeHelper::COLOR_SCHEMES as $scheme) {
+            foreach ([$scheme, $scheme . '-extras'] as $file) {
+                $this->assertFileEquals(ROOT . "/webroot/css/schemes/{$file}.css", $this->out . "/basecoat_theme/css/schemes/{$file}.css");
+            }
+        }
+        foreach (['components/badge.html' => '../', 'index.html' => ''] as $page => $prefix) {
+            $html = (string)file_get_contents($this->out . '/' . $page);
+            $this->assertStringContainsString('<select class="select h-8 w-auto text-sm" data-catalog-scheme-select', $html, $page);
+            $this->assertStringContainsString('<option value="gentelella-classic+extras">Gentelella Classic + extras</option>', $html, $page);
+            $this->assertStringContainsString(
+                '<link rel="stylesheet" href="' . $prefix . 'basecoat_theme/css/schemes/gentelella.css" data-catalog-scheme="gentelella" disabled>',
+                $html,
+                $page . ': scheme stylesheets are disabled templates, made relative',
+            );
+            $this->assertStringContainsString('localStorage.getItem("catalogColorScheme")', $html, $page);
+        }
+        $this->assertStringContainsString('<button type="button" class="btn">Export</button>', (string)file_get_contents($this->out . '/index.html'), 'The home page keeps its own header actions');
+    }
+
     public function testIndexPageRendered(): void
     {
         $report = $this->build();
