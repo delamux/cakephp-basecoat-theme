@@ -178,6 +178,22 @@ class ThemeTest extends TestCase
         );
     }
 
+    public function testBasecoatColorsOptOutOfAppWideScheme(): void
+    {
+        Configure::write('BasecoatTheme', ['colorScheme' => 'gentelella', 'colorSchemeExtras' => true]);
+        try {
+            foreach (['basecoat', false, ''] as $value) {
+                $theme = new ThemeHelper(new View($this->request), ['tailwindBrowser' => false, 'font' => false, 'colorScheme' => $value]);
+                $this->assertNull($theme->colorScheme());
+                $this->assertNull($theme->colorSchemeCss());
+                $this->assertNull($theme->colorSchemeExtrasCss());
+                $this->assertStringNotContainsString('schemes/', $theme->css());
+            }
+        } finally {
+            Configure::delete('BasecoatTheme');
+        }
+    }
+
     public function testColorSchemeFromConfigure(): void
     {
         Configure::write('BasecoatTheme.colorScheme', 'gentelella');

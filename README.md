@@ -681,7 +681,7 @@ Config: `version` (basecoat-css, default `1.1.0`), `style` (`vega`, `nova`, `lum
 `mira`, `rhea`, `sera`), `css` (your own stylesheet), `tailwindBrowser` (URL or `false`), `font`,
 `js`, `chartJs`, `defaultMode` (`system`, `light`, `dark`), `colorScheme` (see below).
 
-**Colour schemes.** `colorScheme` loads a stylesheet after the Basecoat CSS that sets only the
+**Colour schemes.** By default the theme uses Basecoat's own colours. `colorScheme` loads a stylesheet after the Basecoat CSS that sets only the
 Basecoat colour tokens (`--background`, `--primary`, `--sidebar`, `--chart-1`…), for light and `.dark`.
 Layout, radius and fonts stay Basecoat's. Bundled:
 
@@ -697,6 +697,9 @@ $this->addHelper('BasecoatTheme.Theme', ['colorScheme' => 'brand']);   // webroo
 
 // or app-wide in config/app_local.php
 'BasecoatTheme' => ['colorScheme' => 'gentelella'],
+
+// back to Basecoat's own colours (e.g. one view when a scheme is set app-wide)
+$this->addHelper('BasecoatTheme.Theme', ['colorScheme' => 'basecoat']);   // or false
 ```
 
 The Gentelella colours are adjusted where needed for WCAG AA text contrast (dark text on the

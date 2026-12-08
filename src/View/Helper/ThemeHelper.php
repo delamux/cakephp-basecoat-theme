@@ -48,6 +48,13 @@ class ThemeHelper extends AbstractComponentHelper
     public const COLOR_SCHEMES = ['gentelella', 'gentelella-classic'];
 
     /**
+     * `colorScheme` value for Basecoat's own colours (no scheme stylesheet).
+     *
+     * @var string
+     */
+    public const BASECOAT_COLORS = 'basecoat';
+
+    /**
      * Default configuration.
      *
      * - `version`: basecoat-css version on the CDN.
@@ -55,8 +62,8 @@ class ThemeHelper extends AbstractComponentHelper
      * - `style`: Basecoat style pack (vega, nova, luma, lyra, maia, mira, rhea, sera) or null (default).
      * - `css`: Your own stylesheet(s); replaces the CDN Basecoat CSS when set.
  * - `colorScheme`: Colour scheme loaded after the Basecoat CSS: a bundled one (see `COLOR_SCHEMES`,
- *   e.g. `gentelella`), your own stylesheet path, or null (Basecoat colours). Falls back to
- *   `Configure::read('BasecoatTheme.colorScheme')`.
+ *   e.g. `gentelella`), your own stylesheet path, or `basecoat` / false (Basecoat's own colours).
+ *   null (default) falls back to `Configure::read('BasecoatTheme.colorScheme')`, then Basecoat's colours.
  * - `colorSchemeExtras`: Also load the bundled scheme's extras (`schemes/{name}-extras.css`: radius, font,
  *   layout details). Falls back to `Configure::read('BasecoatTheme.colorSchemeExtras')`.
      * - `tailwindBrowser`: URL of the Tailwind v4 browser build, or false.
@@ -281,12 +288,28 @@ class ThemeHelper extends AbstractComponentHelper
      */
     public function colorSchemeCss(): ?string
     {
-        $scheme = $this->getConfig('colorScheme') ?? Configure::read('BasecoatTheme.colorScheme');
-        if (!is_string($scheme) || $scheme === '') {
+        $scheme = $this->colorScheme();
+        if ($scheme === null) {
             return null;
         }
 
         return in_array($scheme, self::COLOR_SCHEMES, true) ? 'BasecoatTheme.schemes/' . $scheme : $scheme;
+    }
+
+    /**
+     * The colour scheme in use: helper config first, then Configure. `basecoat`, `false` or '' keep
+     * Basecoat's own colours (so one view can opt out of an app-wide scheme).
+     *
+     * @return string|null
+     */
+    public function colorScheme(): ?string
+    {
+        $scheme = $this->getConfig('colorScheme') ?? Configure::read('BasecoatTheme.colorScheme');
+        if (!is_string($scheme) || $scheme === '' || $scheme === self::BASECOAT_COLORS) {
+            return null;
+        }
+
+        return $scheme;
     }
 
     /**
@@ -296,7 +319,7 @@ class ThemeHelper extends AbstractComponentHelper
      */
     public function colorSchemeExtrasCss(): ?string
     {
-        $scheme = $this->getConfig('colorScheme') ?? Configure::read('BasecoatTheme.colorScheme');
+        $scheme = $this->colorScheme();
         $extras = $this->getConfig('colorSchemeExtras') ?? Configure::read('BasecoatTheme.colorSchemeExtras', false);
         if (!$extras || !in_array($scheme, self::COLOR_SCHEMES, true)) {
             return null;
