@@ -1,0 +1,102 @@
+/*
+ * Gentelella v4 extras for Basecoat UI (optional, needs the gentelella colour scheme).
+ *
+ * Loaded after schemes/gentelella.css when ThemeHelper has `'colorSchemeExtras' => true`.
+ * Adds the Gentelella v4 look beyond colours: near-square corners, Inter, a white top bar,
+ * uppercase sidebar section titles, a darker edge on primary buttons, tinted table headers,
+ * and status / badge helpers with their colours.
+ *
+ * Inter is not loaded here: set ThemeHelper `font` to an Inter stylesheet (see README).
+ *
+ * These rules are unlayered on purpose: they must win over Tailwind utilities on the same
+ * elements (e.g. the layout header's `bg-background/90`).
+ */
+
+:root {
+  --radius: 0.25rem;
+  /* Tailwind's own scale (rounded-xl on cards and the main panel) does not follow --radius */
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 2px);
+  --radius-2xl: calc(var(--radius) + 4px);
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  /* Status colours (text on cards: darker than v4's in light mode for 4.5:1) */
+  --success: #388132;
+  --info: #2971D1;
+  --warning: #9A6707;
+
+  --gt-topbar: #FFFFFF;
+  --gt-topbar-border: #E6E7EB;
+  --gt-row-divider: #EFF0F3;
+  --gt-sidebar-label: #828B97;
+  --gt-badge-hot-bg: #352734;
+  --gt-badge-hot-fg: #EF6757;
+  --gt-badge-new-bg: #213841;
+  --gt-badge-new-fg: #47BA9C;
+}
+
+.dark {
+  --success: #4DB144;
+  --info: #539AE1;
+  --warning: #ED9E0B;
+
+  --gt-topbar: #141C2A;
+  --gt-topbar-border: #272E3B;
+  --gt-row-divider: #272E3C;
+}
+
+/* Font: the Tailwind `font-sans` utility is inlined, so point it back at the variable */
+body,
+.font-sans {
+  font-family: var(--font-sans);
+}
+
+/* Top bar (the layout header has class="topbar") */
+.topbar {
+  background: var(--gt-topbar);
+  border-bottom: 1px solid var(--gt-topbar-border);
+  color: var(--foreground);
+  backdrop-filter: none;
+}
+
+/* Primary buttons carry a slightly darker green edge */
+.btn:is(:not([data-variant]), [data-variant="default"], [data-variant="primary"]) {
+  border: 1px solid color-mix(in oklab, var(--primary) 80%, black);
+}
+
+/* Brand in the sidebar header: white, as in v4 */
+.sidebar > nav > header {
+  color: #FFFFFF;
+}
+
+/* Sidebar section titles (GENERAL, APPS…) */
+.sidebar > nav h3 {
+  color: var(--gt-sidebar-label);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* Active menu item: bright text on a faint green tint */
+.sidebar > nav li > :is(a, button):is([aria-current="page"], [data-active="true"]) {
+  background: var(--sidebar-accent);
+  color: var(--sidebar-accent-foreground);
+}
+
+/* Soft badges ("Hot", "New", counters) */
+.badge-hot { background: var(--gt-badge-hot-bg); color: var(--gt-badge-hot-fg); }
+.badge-new { background: var(--gt-badge-new-bg); color: var(--gt-badge-new-fg); }
+
+/* Tables: tinted header, light row dividers */
+.table thead tr { background: var(--muted); }
+.table thead th { color: var(--muted-foreground); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
+.table tbody tr { border-color: var(--gt-row-divider); }
+
+/* Status text with a dot: <span class="status status-paid">Paid</span> */
+.status { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; }
+.status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.status-paid { color: var(--success); }
+.status-processing { color: var(--info); }
+.status-pending { color: var(--warning); }
+.status-cancelled { color: var(--destructive); }

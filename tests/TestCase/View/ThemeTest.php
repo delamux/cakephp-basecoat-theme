@@ -6,6 +6,7 @@ namespace BasecoatTheme\Test\TestCase\View;
 use BasecoatTheme\View\BasecoatHelpersTrait;
 use BasecoatTheme\View\BasecoatHelpers;
 use BasecoatTheme\View\Helper\ThemeHelper;
+use Cake\Core\Configure;
 use Cake\Http\ServerRequest;
 use Cake\Http\Session;
 use Cake\Routing\Route\DashedRoute;
@@ -152,5 +153,91 @@ class ThemeTest extends TestCase
         $own = new ThemeHelper(new View($this->request), ['css' => ['app'], 'font' => false, 'tailwindBrowser' => false]);
         $this->assertSame('<link rel="stylesheet" href="/css/app.css">', trim($own->css()));
         $this->assertStringContainsString("localStorage.getItem(\"themeMode\")", $own->darkModeScript());
+    }
+
+    public function testColorSchemeIsLoadedAfterBasecoatCss(): void
+    {
+        $base = ['tailwindBrowser' => false, 'font' => false, 'version' => '1.0.0'];
+
+        $none = new ThemeHelper(new View($this->request), $base);
+        $this->assertNull($none->colorSchemeCss());
+        $this->assertStringNotContainsString('schemes/', $none->css());
+
+        $bundled = new ThemeHelper(new View($this->request), $base + ['colorScheme' => 'gentelella']);
+        $this->assertSame(
+            '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/basecoat-css@1.0.0/dist/basecoat.cdn.min.css">'
+            . '<link rel="stylesheet" href="/basecoat_theme/css/schemes/gentelella.css">',
+            $bundled->css(),
+        );
+        $this->assertFileExists(dirname(__DIR__, 3) . '/webroot/css/schemes/gentelella.css');
+
+        $own = new ThemeHelper(new View($this->request), $base + ['css' => ['app'], 'colorScheme' => 'brand']);
+        $this->assertMatchesRegularExpression(
+            '#^\s*<link rel="stylesheet" href="/css/app.css">\s*<link rel="stylesheet" href="/css/brand.css">$#',
+            $own->css(),
+        );
+    }
+
+    public function testBasecoatColorsOptOutOfAppWideScheme(): void
+    {
+        Configure::write('BasecoatTheme', ['colorScheme' => 'gentelella', 'colorSchemeExtras' => true]);
+        try {
+            foreach (['basecoat', false, ''] as $value) {
+                $theme = new ThemeHelper(new View($this->request), ['tailwindBrowser' => false, 'font' => false, 'colorScheme' => $value]);
+                $this->assertNull($theme->colorScheme());
+                $this->assertNull($theme->colorSchemeCss());
+                $this->assertNull($theme->colorSchemeExtrasCss());
+                $this->assertStringNotContainsString('schemes/', $theme->css());
+            }
+        } finally {
+            Configure::delete('BasecoatTheme');
+        }
+    }
+
+    public function testColorSchemeFromConfigure(): void
+    {
+        Configure::write('BasecoatTheme.colorScheme', 'gentelella');
+        try {
+            $theme = new ThemeHelper(new View($this->request), ['tailwindBrowser' => false, 'font' => false]);
+            $this->assertSame('BasecoatTheme.schemes/gentelella', $theme->colorSchemeCss());
+        } finally {
+            Configure::delete('BasecoatTheme.colorScheme');
+        }
+    }
+
+    public function testColorSchemeExtrasAreOptIn(): void
+    {
+        $base = ['tailwindBrowser' => false, 'font' => false, 'version' => '1.0.0'];
+
+        $off = new ThemeHelper(new View($this->request), $base + ['colorScheme' => 'gentelella']);
+        $this->assertNull($off->colorSchemeExtrasCss());
+        $this->assertStringNotContainsString('extras', $off->css());
+
+        $on = new ThemeHelper(new View($this->request), $base + ['colorScheme' => 'gentelella', 'colorSchemeExtras' => true]);
+        $this->assertStringEndsWith(
+            '<link rel="stylesheet" href="/basecoat_theme/css/schemes/gentelella.css">'
+            . '<link rel="stylesheet" href="/basecoat_theme/css/schemes/gentelella-extras.css">',
+            $on->css(),
+        );
+        foreach (ThemeHelper::COLOR_SCHEMES as $name) {
+            $this->assertFileExists(dirname(__DIR__, 3) . "/webroot/css/schemes/{$name}.css");
+            $this->assertFileExists(dirname(__DIR__, 3) . "/webroot/css/schemes/{$name}-extras.css");
+        }
+
+        $classic = new ThemeHelper(new View($this->request), $base + ['colorScheme' => 'gentelella-classic', 'colorSchemeExtras' => true]);
+        $this->assertSame('BasecoatTheme.schemes/gentelella-classic', $classic->colorSchemeCss());
+        $this->assertSame('BasecoatTheme.schemes/gentelella-classic-extras', $classic->colorSchemeExtrasCss());
+
+        // Own stylesheets have no bundled extras
+        $own = new ThemeHelper(new View($this->request), $base + ['colorScheme' => 'brand', 'colorSchemeExtras' => true]);
+        $this->assertNull($own->colorSchemeExtrasCss());
+
+        Configure::write('BasecoatTheme', ['colorScheme' => 'gentelella', 'colorSchemeExtras' => true]);
+        try {
+            $fromConfig = new ThemeHelper(new View($this->request), $base);
+            $this->assertSame('BasecoatTheme.schemes/gentelella-extras', $fromConfig->colorSchemeExtrasCss());
+        } finally {
+            Configure::delete('BasecoatTheme');
+        }
     }
 }

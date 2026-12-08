@@ -36,7 +36,7 @@ $sidebarId = (string)$this->Sidebar->getConfig('id');
 <?= $sidebar ?>
 
 <main class="@container/main flex min-h-svh flex-col bg-background<?= $embed ? '' : ' md:my-2 md:mr-2 md:min-h-[calc(100svh-1rem)] md:rounded-xl md:border md:shadow-sm' ?>">
-    <header class="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2 border-b bg-background/90 px-4 backdrop-blur<?= $embed ? '' : ' md:rounded-t-xl' ?> lg:px-6">
+    <header class="topbar sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2 border-b bg-background/90 px-4 backdrop-blur<?= $embed ? '' : ' md:rounded-t-xl' ?> lg:px-6">
         <?php if (!$embed) : ?>
             <?= $this->Sidebar->toggle(['class' => '-ml-1', 'target' => $sidebarId]) ?>
             <span class="mx-1 h-4 w-px bg-border" aria-hidden="true"></span>

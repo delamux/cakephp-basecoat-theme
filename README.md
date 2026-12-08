@@ -679,7 +679,57 @@ echo $this->Theme->toggle();   // light / dark button
 ```
 Config: `version` (basecoat-css, default `1.1.0`), `style` (`vega`, `nova`, `luma`, `lyra`, `maia`,
 `mira`, `rhea`, `sera`), `css` (your own stylesheet), `tailwindBrowser` (URL or `false`), `font`,
-`js`, `chartJs`, `defaultMode` (`system`, `light`, `dark`).
+`js`, `chartJs`, `defaultMode` (`system`, `light`, `dark`), `colorScheme` (see below).
+
+**Colour schemes.** By default the theme uses Basecoat's own colours. `colorScheme` loads a stylesheet after the Basecoat CSS that sets only the
+Basecoat colour tokens (`--background`, `--primary`, `--sidebar`, `--chart-1`…), for light and `.dark`.
+Layout, radius and fonts stay Basecoat's. Bundled:
+
+- `gentelella`: Gentelella v4, navy sidebar in both modes, `#47BA9C` green, light and dark content.
+- `gentelella-classic`: Gentelella 1.x, `#2A3F54` navy sidebar, `#1ABB9C` green, grey content; the
+  dark mode is derived from the same palette.
+
+| Scheme (with `colorSchemeExtras`) | Light | Dark |
+|---|---|---|
+| `gentelella` | ![Gentelella v4 scheme, light mode](https://raw.githubusercontent.com/delamux/cakephp-basecoat-theme/main/docs/screenshots/scheme-gentelella-light.png) | ![Gentelella v4 scheme, dark mode](https://raw.githubusercontent.com/delamux/cakephp-basecoat-theme/main/docs/screenshots/scheme-gentelella-dark.png) |
+| `gentelella-classic` | ![Gentelella classic scheme, light mode](https://raw.githubusercontent.com/delamux/cakephp-basecoat-theme/main/docs/screenshots/scheme-gentelella-classic-light.png) | ![Gentelella classic scheme, dark mode](https://raw.githubusercontent.com/delamux/cakephp-basecoat-theme/main/docs/screenshots/scheme-gentelella-classic-dark.png) |
+
+Any other value is your own stylesheet:
+
+```php
+$this->addHelper('BasecoatTheme.Theme', ['colorScheme' => 'gentelella']);
+$this->addHelper('BasecoatTheme.Theme', ['colorScheme' => 'brand']);   // webroot/css/brand.css
+
+// or app-wide in config/app_local.php
+'BasecoatTheme' => ['colorScheme' => 'gentelella'],
+
+// back to Basecoat's own colours (e.g. one view when a scheme is set app-wide)
+$this->addHelper('BasecoatTheme.Theme', ['colorScheme' => 'basecoat']);   // or false
+```
+
+The Gentelella colours are adjusted where needed for WCAG AA text contrast (dark text on the
+green, darker muted and secondary text in light mode, a lighter red in dark mode).
+
+`colorSchemeExtras` (`true` / `false`, or `BasecoatTheme.colorSchemeExtras`) also loads the bundled
+scheme's optional rules for the full Gentelella v4 look: near-square corners (`--radius: 0.25rem`),
+Inter, a white top bar (the layout header has class `topbar`), uppercase sidebar section titles, a
+darker edge on primary buttons and tinted table headers. It also adds `--success`, `--info` and
+`--warning` and a few classes: `status` + `status-paid` / `status-processing` / `status-pending` /
+`status-cancelled` (text with a coloured dot) and `badge-hot` / `badge-new` (soft badges). The rules
+are unlayered, so they win over Tailwind utilities on those elements. Load Inter instead of Geist:
+
+`gentelella-classic` has its own extras: the same corners, Helvetica Neue / Roboto (set `'font' => false`
+instead of loading Inter), a green bar on the active sidebar item, a grey top bar and an underline
+under card titles.
+
+```php
+'BasecoatTheme' => ['colorScheme' => 'gentelella', 'colorSchemeExtras' => true],
+// AppView
+$this->addHelper('BasecoatTheme.Theme', [
+    'font' => 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap',
+    'fontFamily' => '"Inter", ui-sans-serif, system-ui, sans-serif',
+]);
+```
 
 For production, compile Tailwind yourself with `basecoat-css` and disable the browser build:
 

@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace BasecoatTheme\View\Helper;
 
+use Cake\Core\Configure;
 use function Cake\I18n\__d;
 
 /**
@@ -40,12 +41,31 @@ class ThemeHelper extends AbstractComponentHelper
     protected array $helpers = ['Html', 'BasecoatTheme.Button', 'BasecoatTheme.Icon'];
 
     /**
+     * Colour schemes bundled with the plugin (`webroot/css/schemes/{name}.css`).
+     *
+     * @var list<string>
+     */
+    public const COLOR_SCHEMES = ['gentelella', 'gentelella-classic'];
+
+    /**
+     * `colorScheme` value for Basecoat's own colours (no scheme stylesheet).
+     *
+     * @var string
+     */
+    public const BASECOAT_COLORS = 'basecoat';
+
+    /**
      * Default configuration.
      *
      * - `version`: basecoat-css version on the CDN.
      * - `cdn`: Base URL (`{{version}}` is replaced).
      * - `style`: Basecoat style pack (vega, nova, luma, lyra, maia, mira, rhea, sera) or null (default).
      * - `css`: Your own stylesheet(s); replaces the CDN Basecoat CSS when set.
+ * - `colorScheme`: Colour scheme loaded after the Basecoat CSS: a bundled one (see `COLOR_SCHEMES`,
+ *   e.g. `gentelella`), your own stylesheet path, or `basecoat` / false (Basecoat's own colours).
+ *   null (default) falls back to `Configure::read('BasecoatTheme.colorScheme')`, then Basecoat's colours.
+ * - `colorSchemeExtras`: Also load the bundled scheme's extras (`schemes/{name}-extras.css`: radius, font,
+ *   layout details). Falls back to `Configure::read('BasecoatTheme.colorSchemeExtras')`.
      * - `tailwindBrowser`: URL of the Tailwind v4 browser build, or false.
      * - `tailwindTheme`: Inject the `@theme` token mapping for the browser build.
      * - `font`: Google Fonts stylesheet URL (false to disable) and `fontFamily`.
@@ -61,6 +81,8 @@ class ThemeHelper extends AbstractComponentHelper
         'cdn' => 'https://cdn.jsdelivr.net/npm/basecoat-css@{{version}}/dist/',
         'style' => null,
         'css' => null,
+        'colorScheme' => null,
+        'colorSchemeExtras' => null,
         'tailwindBrowser' => 'https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.2.4',
         'tailwindTheme' => true,
         'font' => 'https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap',
@@ -139,6 +161,15 @@ class ThemeHelper extends AbstractComponentHelper
 
         $css = $this->getConfig('css') ?: $this->basecoatCss();
         $out .= (string)$this->Html->css($css, ['block' => $block]);
+
+        $scheme = $this->colorSchemeCss();
+        if ($scheme !== null) {
+            $out .= (string)$this->Html->css($scheme, ['block' => $block]);
+        }
+        $extras = $this->colorSchemeExtrasCss();
+        if ($extras !== null) {
+            $out .= (string)$this->Html->css($extras, ['block' => $block]);
+        }
 
         if ($this->getConfig('tailwindBrowser') && $this->getConfig('tailwindTheme')) {
             $out .= $this->formatTemplate('tailwindTheme', [
@@ -248,6 +279,53 @@ class ThemeHelper extends AbstractComponentHelper
         $file = $style ? 'basecoat-' . $style . '.cdn.min.css' : 'basecoat.cdn.min.css';
 
         return $this->cdnUrl('{{cdn}}' . $file);
+    }
+
+    /**
+     * Stylesheet of the configured colour scheme, or null when none is set.
+     *
+     * @return string|null
+     */
+    public function colorSchemeCss(): ?string
+    {
+        $scheme = $this->colorScheme();
+        if ($scheme === null) {
+            return null;
+        }
+
+        return in_array($scheme, self::COLOR_SCHEMES, true) ? 'BasecoatTheme.schemes/' . $scheme : $scheme;
+    }
+
+    /**
+     * The colour scheme in use: helper config first, then Configure. `basecoat`, `false` or '' keep
+     * Basecoat's own colours (so one view can opt out of an app-wide scheme).
+     *
+     * @return string|null
+     */
+    public function colorScheme(): ?string
+    {
+        $scheme = $this->getConfig('colorScheme') ?? Configure::read('BasecoatTheme.colorScheme');
+        if (!is_string($scheme) || $scheme === '' || $scheme === self::BASECOAT_COLORS) {
+            return null;
+        }
+
+        return $scheme;
+    }
+
+    /**
+     * Extras stylesheet of the bundled colour scheme, or null when disabled or not bundled.
+     *
+     * @return string|null
+     */
+    public function colorSchemeExtrasCss(): ?string
+    {
+        $scheme = $this->colorScheme();
+        $extras = $this->getConfig('colorSchemeExtras') ?? Configure::read('BasecoatTheme.colorSchemeExtras', false);
+        if (!$extras || !in_array($scheme, self::COLOR_SCHEMES, true)) {
+            return null;
+        }
+
+        return 'BasecoatTheme.schemes/' . $scheme . '-extras';
     }
 
     /**

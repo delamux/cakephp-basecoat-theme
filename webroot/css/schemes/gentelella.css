@@ -1,0 +1,90 @@
+/*
+ * Gentelella v4 colour scheme for Basecoat UI.
+ *
+ * Only Basecoat colour tokens: layout, radius and fonts stay Basecoat's
+ * (load `gentelella-extras.css` with `colorSchemeExtras` for those).
+ * Colours from the Gentelella v4 dashboard, light and dark. The sidebar is navy in both modes.
+ *
+ * Loaded after the Basecoat CSS by ThemeHelper (`'colorScheme' => 'gentelella'`).
+ * Dark mode follows the `.dark` class on <html>, like Basecoat.
+ *
+ * Adjusted for WCAG AA (4.5:1 text): dark text on the green (#101623) instead of white,
+ * darker muted text (#6B727E) and green text on the secondary tint (#307E6A) in light mode,
+ * a lighter red (#D86868) in dark mode.
+ */
+
+:root {
+  --background: #F5F7FB;
+  --foreground: #1F2633;
+  --card: #FFFFFF;
+  --card-foreground: #1F2633;
+  --popover: #FFFFFF;
+  --popover-foreground: #1F2633;
+
+  --primary: #47BA9C;
+  --primary-foreground: #101623;
+  --secondary: #F0F9F6;
+  --secondary-foreground: #307E6A;
+  --muted: #F9FAFB;
+  --muted-foreground: #6B727E;
+  --accent: #F5F7FB;
+  --accent-foreground: #1F2633;
+  --destructive: #CC3B3B;
+
+  --border: #E6E7EB;
+  --input: #E6E7EB;
+  --ring: #47BA9C;
+
+  --chart-1: #47BA9C;
+  --chart-2: #539AE1;
+  --chart-3: #ED9E0B;
+  --chart-4: #A745C9;
+  --chart-5: #CC3B3B;
+
+  --sidebar: #1B2332;
+  --sidebar-foreground: #7E8FA3;
+  --sidebar-primary: #47BA9C;
+  --sidebar-primary-foreground: #101623;
+  --sidebar-accent: #1F2F3A;
+  --sidebar-accent-foreground: #E7EBF2;
+  --sidebar-border: #2D3442;
+  --sidebar-ring: #47BA9C;
+}
+
+.dark {
+  --background: #101623;
+  --foreground: #E7EBF2;
+  --card: #1B2332;
+  --card-foreground: #E7EBF2;
+  --popover: #1B2332;
+  --popover-foreground: #E7EBF2;
+
+  --primary: #47BA9C;
+  --primary-foreground: #101623;
+  --secondary: #192933;
+  --secondary-foreground: #47BA9C;
+  --muted: #151D2B;
+  --muted-foreground: #8B93A3;
+  --accent: #242C3B;
+  --accent-foreground: #E7EBF2;
+  --destructive: #D86868;
+
+  --border: #2D3442;
+  --input: #2D3442;
+  --ring: #47BA9C;
+
+  --chart-1: #47BA9C;
+  --chart-2: #539AE1;
+  --chart-3: #ED9E0B;
+  --chart-4: #A745C9;
+  --chart-5: #CC3B3B;
+
+  --sidebar: #1B2332;
+  --sidebar-foreground: #7E8FA3;
+  --sidebar-primary: #47BA9C;
+  --sidebar-primary-foreground: #101623;
+  --sidebar-accent: #1F2F3A;
+  --sidebar-accent-foreground: #E7EBF2;
+  --sidebar-border: #2D3442;
+  --sidebar-ring: #47BA9C;
+}
