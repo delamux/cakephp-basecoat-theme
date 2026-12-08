@@ -679,7 +679,23 @@ echo $this->Theme->toggle();   // light / dark button
 ```
 Config: `version` (basecoat-css, default `1.1.0`), `style` (`vega`, `nova`, `luma`, `lyra`, `maia`,
 `mira`, `rhea`, `sera`), `css` (your own stylesheet), `tailwindBrowser` (URL or `false`), `font`,
-`js`, `chartJs`, `defaultMode` (`system`, `light`, `dark`).
+`js`, `chartJs`, `defaultMode` (`system`, `light`, `dark`), `colorScheme` (see below).
+
+**Colour schemes.** `colorScheme` loads a stylesheet after the Basecoat CSS that sets only the
+Basecoat colour tokens (`--background`, `--primary`, `--sidebar`, `--chart-1`…), for light and `.dark`.
+Layout, radius and fonts stay Basecoat's. Bundled: `gentelella` (navy sidebar, green accent, with a
+matching dark mode). Any other value is your own stylesheet:
+
+```php
+$this->addHelper('BasecoatTheme.Theme', ['colorScheme' => 'gentelella']);
+$this->addHelper('BasecoatTheme.Theme', ['colorScheme' => 'brand']);   // webroot/css/brand.css
+
+// or app-wide in config/app_local.php
+'BasecoatTheme' => ['colorScheme' => 'gentelella'],
+```
+
+The Gentelella colours are adjusted where needed for WCAG AA text contrast (dark text on the
+green, slightly darker body/muted text and red).
 
 For production, compile Tailwind yourself with `basecoat-css` and disable the browser build:
 

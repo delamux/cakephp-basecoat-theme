@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace BasecoatTheme\View\Helper;
 
+use Cake\Core\Configure;
 use function Cake\I18n\__d;
 
 /**
@@ -40,12 +41,22 @@ class ThemeHelper extends AbstractComponentHelper
     protected array $helpers = ['Html', 'BasecoatTheme.Button', 'BasecoatTheme.Icon'];
 
     /**
+     * Colour schemes bundled with the plugin (`webroot/css/schemes/{name}.css`).
+     *
+     * @var list<string>
+     */
+    public const COLOR_SCHEMES = ['gentelella'];
+
+    /**
      * Default configuration.
      *
      * - `version`: basecoat-css version on the CDN.
      * - `cdn`: Base URL (`{{version}}` is replaced).
      * - `style`: Basecoat style pack (vega, nova, luma, lyra, maia, mira, rhea, sera) or null (default).
      * - `css`: Your own stylesheet(s); replaces the CDN Basecoat CSS when set.
+ * - `colorScheme`: Colour scheme loaded after the Basecoat CSS: a bundled one (see `COLOR_SCHEMES`,
+ *   e.g. `gentelella`), your own stylesheet path, or null (Basecoat colours). Falls back to
+ *   `Configure::read('BasecoatTheme.colorScheme')`.
      * - `tailwindBrowser`: URL of the Tailwind v4 browser build, or false.
      * - `tailwindTheme`: Inject the `@theme` token mapping for the browser build.
      * - `font`: Google Fonts stylesheet URL (false to disable) and `fontFamily`.
@@ -61,6 +72,7 @@ class ThemeHelper extends AbstractComponentHelper
         'cdn' => 'https://cdn.jsdelivr.net/npm/basecoat-css@{{version}}/dist/',
         'style' => null,
         'css' => null,
+        'colorScheme' => null,
         'tailwindBrowser' => 'https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.2.4',
         'tailwindTheme' => true,
         'font' => 'https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap',
@@ -139,6 +151,11 @@ class ThemeHelper extends AbstractComponentHelper
 
         $css = $this->getConfig('css') ?: $this->basecoatCss();
         $out .= (string)$this->Html->css($css, ['block' => $block]);
+
+        $scheme = $this->colorSchemeCss();
+        if ($scheme !== null) {
+            $out .= (string)$this->Html->css($scheme, ['block' => $block]);
+        }
 
         if ($this->getConfig('tailwindBrowser') && $this->getConfig('tailwindTheme')) {
             $out .= $this->formatTemplate('tailwindTheme', [
@@ -248,6 +265,21 @@ class ThemeHelper extends AbstractComponentHelper
         $file = $style ? 'basecoat-' . $style . '.cdn.min.css' : 'basecoat.cdn.min.css';
 
         return $this->cdnUrl('{{cdn}}' . $file);
+    }
+
+    /**
+     * Stylesheet of the configured colour scheme, or null when none is set.
+     *
+     * @return string|null
+     */
+    public function colorSchemeCss(): ?string
+    {
+        $scheme = $this->getConfig('colorScheme') ?? Configure::read('BasecoatTheme.colorScheme');
+        if (!is_string($scheme) || $scheme === '') {
+            return null;
+        }
+
+        return in_array($scheme, self::COLOR_SCHEMES, true) ? 'BasecoatTheme.schemes/' . $scheme : $scheme;
     }
 
     /**

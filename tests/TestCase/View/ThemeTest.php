@@ -6,6 +6,7 @@ namespace BasecoatTheme\Test\TestCase\View;
 use BasecoatTheme\View\BasecoatHelpersTrait;
 use BasecoatTheme\View\BasecoatHelpers;
 use BasecoatTheme\View\Helper\ThemeHelper;
+use Cake\Core\Configure;
 use Cake\Http\ServerRequest;
 use Cake\Http\Session;
 use Cake\Routing\Route\DashedRoute;
@@ -152,5 +153,39 @@ class ThemeTest extends TestCase
         $own = new ThemeHelper(new View($this->request), ['css' => ['app'], 'font' => false, 'tailwindBrowser' => false]);
         $this->assertSame('<link rel="stylesheet" href="/css/app.css">', trim($own->css()));
         $this->assertStringContainsString("localStorage.getItem(\"themeMode\")", $own->darkModeScript());
+    }
+
+    public function testColorSchemeIsLoadedAfterBasecoatCss(): void
+    {
+        $base = ['tailwindBrowser' => false, 'font' => false, 'version' => '1.0.0'];
+
+        $none = new ThemeHelper(new View($this->request), $base);
+        $this->assertNull($none->colorSchemeCss());
+        $this->assertStringNotContainsString('schemes/', $none->css());
+
+        $bundled = new ThemeHelper(new View($this->request), $base + ['colorScheme' => 'gentelella']);
+        $this->assertSame(
+            '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/basecoat-css@1.0.0/dist/basecoat.cdn.min.css">'
+            . '<link rel="stylesheet" href="/basecoat_theme/css/schemes/gentelella.css">',
+            $bundled->css(),
+        );
+        $this->assertFileExists(dirname(__DIR__, 3) . '/webroot/css/schemes/gentelella.css');
+
+        $own = new ThemeHelper(new View($this->request), $base + ['css' => ['app'], 'colorScheme' => 'brand']);
+        $this->assertMatchesRegularExpression(
+            '#^\s*<link rel="stylesheet" href="/css/app.css">\s*<link rel="stylesheet" href="/css/brand.css">$#',
+            $own->css(),
+        );
+    }
+
+    public function testColorSchemeFromConfigure(): void
+    {
+        Configure::write('BasecoatTheme.colorScheme', 'gentelella');
+        try {
+            $theme = new ThemeHelper(new View($this->request), ['tailwindBrowser' => false, 'font' => false]);
+            $this->assertSame('BasecoatTheme.schemes/gentelella', $theme->colorSchemeCss());
+        } finally {
+            Configure::delete('BasecoatTheme.colorScheme');
+        }
     }
 }
