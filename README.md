@@ -694,6 +694,9 @@ Layout, radius and fonts stay Basecoat's. Bundled:
 | `gentelella` | ![Gentelella v4 scheme, light mode](https://raw.githubusercontent.com/delamux/cakephp-basecoat-theme/main/docs/screenshots/scheme-gentelella-light.png) | ![Gentelella v4 scheme, dark mode](https://raw.githubusercontent.com/delamux/cakephp-basecoat-theme/main/docs/screenshots/scheme-gentelella-dark.png) |
 | `gentelella-classic` | ![Gentelella classic scheme, light mode](https://raw.githubusercontent.com/delamux/cakephp-basecoat-theme/main/docs/screenshots/scheme-gentelella-classic-light.png) | ![Gentelella classic scheme, dark mode](https://raw.githubusercontent.com/delamux/cakephp-basecoat-theme/main/docs/screenshots/scheme-gentelella-classic-dark.png) |
 
+Try them live: the [catalog](https://delamux.github.io/cakephp-basecoat-theme/components/theme.html) has a
+colour scheme selector in its header (Basecoat, each scheme, with or without its extras) that applies to every page.
+
 Any other value is your own stylesheet:
 
 ```php

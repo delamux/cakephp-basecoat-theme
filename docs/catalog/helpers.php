@@ -56,7 +56,7 @@ $groups = [
         'Tooltip' => ['Tooltip', 'CSS-only hint shown on hover or focus of an element.'],
     ],
     'Theme' => [
-        'Theme' => ['Theme', 'Loads the Basecoat CSS and JS from the CDN, applies dark mode before first paint and renders the light/dark toggle.'],
+        'Theme' => ['Theme', 'Loads the Basecoat CSS and JS from the CDN, applies dark mode before first paint, renders the light/dark toggle and applies an optional colour scheme (try them with the selector in the header).'],
     ],
 ];
 

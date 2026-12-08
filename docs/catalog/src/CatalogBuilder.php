@@ -5,6 +5,7 @@ namespace BasecoatTheme\Docs;
 
 use BasecoatTheme\View\BasecoatHelpers;
 use BasecoatTheme\View\Helper\AbstractComponentHelper;
+use BasecoatTheme\View\Helper\ThemeHelper;
 use Cake\Http\ServerRequest;
 use Cake\Http\Session;
 use Cake\Routing\Route\DashedRoute;
@@ -426,6 +427,8 @@ final class CatalogBuilder
         ]);
         $view->append('script', $this->catalogAssets());
         $content = $this->evaluateStrict($view, $this->pagesDir . '/index.php', sprintf('Page `%s`', $this->pagesDir . '/index.php'));
+        // After the page: it may start() its own header_actions block
+        $view->prepend('header_actions', $this->colorSchemeSelect());
 
         return $this->relativize($view->renderLayout($content), 0);
     }
@@ -451,6 +454,7 @@ final class CatalogBuilder
             'charts' => $charts,
             'catalogAssets' => $this->catalogAssets(),
             'pageAssets' => $pageAssets,
+            'schemeSelect' => $this->colorSchemeSelect(),
         ]);
 
         return $this->relativize($html, substr_count($path, '/'));
@@ -474,11 +478,56 @@ final class CatalogBuilder
             '<link rel="stylesheet" href="' . $cdn . 'styles/github.min.css"' . $sri('eFTL69TLRZTkNfYZOLM+G04821K1qZao/4QLJbet1pP4tcF+fdXq/9CdqAbWRl/L') . ' data-hljs-theme="light">',
             '<link rel="stylesheet" href="' . $cdn . 'styles/github-dark.min.css"' . $sri('wH75j6z1lH97ZOpMOInqhgKzFkAInZPPSPlZpYKYTOqsaizPvhQZmAtLcPKXpLyH') . ' data-hljs-theme="dark" disabled>',
             '<link rel="stylesheet" href="/assets/catalog.css">',
+            $this->colorSchemeAssets(),
             '<script src="' . $cdn . 'highlight.min.js"' . $sri('F/bZzf7p3Joyp5psL90p/p89AZJsndkSoGwRpXcZhleCWhd8SnRuoYo4d0yirjJp') . ' defer></script>',
             '<script src="' . $cdn . 'languages/php.min.js"' . $sri('c1RNlWYUPEU/QhgCUumvQSdSFaq+yFhv3VfGTG/OTh8oirAi/Jnp6XbnqOLePgjg') . ' defer></script>',
             '<script src="' . $cdn . 'languages/xml.min.js"' . $sri('jgkY4GMNWfQcLLIoP1vg3FWXflDrRhcSXGBW6ONIWC2SOIv5H1Pa57sXs+aomCuZ') . ' defer></script>',
             '<script src="/assets/catalog.js" defer></script>',
         ]);
+    }
+
+    /**
+     * Colour scheme switcher assets: a disabled template `<link>` per bundled scheme file (made relative to
+     * the page like every root-relative URL) and an inline script that writes the stored choice
+     * (`localStorage.catalogColorScheme`, e.g. `gentelella` or `gentelella+extras`) as render-blocking
+     * stylesheets before first paint. The `<select>` (colorSchemeSelect()) stores the choice and reloads.
+     *
+     * @return string
+     */
+    private function colorSchemeAssets(): string
+    {
+        $links = [];
+        foreach (ThemeHelper::COLOR_SCHEMES as $scheme) {
+            $links[] = sprintf('<link rel="stylesheet" href="/basecoat_theme/css/schemes/%s.css" data-catalog-scheme="%1$s" disabled>', $scheme);
+            $links[] = sprintf('<link rel="stylesheet" href="/basecoat_theme/css/schemes/%s-extras.css" data-catalog-scheme="%1$s" data-catalog-scheme-extras disabled>', $scheme);
+        }
+        $links[] = '<script>(()=>{let v;try{v=localStorage.getItem("catalogColorScheme")}catch(e){}if(!v)return;'
+            . 'const[s,x]=v.split("+");document.querySelectorAll("link[data-catalog-scheme]").forEach(l=>{'
+            . 'if(l.dataset.catalogScheme===s&&(!("catalogSchemeExtras"in l.dataset)||x==="extras"))'
+            . 'document.write(\'<link rel="stylesheet" href="\'+l.href+\'">\')})})();</script>';
+
+        return implode("\n", $links);
+    }
+
+    /**
+     * Colour scheme `<select>` for the catalog header (catalog.js stores the choice and reloads the page).
+     *
+     * @return string
+     */
+    private function colorSchemeSelect(): string
+    {
+        $options = ['basecoat' => 'Basecoat'];
+        foreach (ThemeHelper::COLOR_SCHEMES as $scheme) {
+            $label = ucwords(str_replace('-', ' ', $scheme));
+            $options[$scheme] = $label;
+            $options[$scheme . '+extras'] = $label . ' + extras';
+        }
+        $html = '';
+        foreach ($options as $value => $label) {
+            $html .= sprintf('<option value="%s">%s</option>', h($value), h($label));
+        }
+
+        return '<select class="select h-8 w-auto text-sm" data-catalog-scheme-select aria-label="Colour scheme" title="Colour scheme">' . $html . '</select>';
     }
 
     /**
@@ -774,6 +823,10 @@ final class CatalogBuilder
         }
         foreach (glob(self::PLUGIN_CSS . '*.css') ?: [] as $file) {
             $this->write($outDir, 'basecoat_theme/css/' . basename($file), (string)file_get_contents($file));
+        }
+        // Colour schemes (`colorScheme` => /basecoat_theme/css/schemes/<name>.css), used by the catalog scheme switcher
+        foreach (glob(self::PLUGIN_CSS . 'schemes/*.css') ?: [] as $file) {
+            $this->write($outDir, 'basecoat_theme/css/schemes/' . basename($file), (string)file_get_contents($file));
         }
     }
 

@@ -3,7 +3,9 @@
  * - syntax highlighting (highlight.js) of code blocks;
  * - highlight.js light/dark stylesheet following the theme (`.dark` on <html>);
  * - copy buttons ([data-copy="#code-id"]); the result is also announced to screen readers
- *   through a polite live region (the visual "Copied" hint is CSS generated content).
+ *   through a polite live region (the visual "Copied" hint is CSS generated content);
+ * - colour scheme switcher ([data-catalog-scheme-select]): stores the choice in
+ *   localStorage.catalogColorScheme and reloads; the inline head script loads its stylesheets.
  */
 (() => {
   const syncCodeTheme = () => {
@@ -31,9 +33,29 @@
     live.textContent = message;
     setTimeout(() => { live.textContent = ''; }, 1500);
   };
+  const SCHEME_KEY = 'catalogColorScheme';
+  const initSchemeSelect = () => {
+    let stored = null;
+    try { stored = localStorage.getItem(SCHEME_KEY); } catch (e) { /* storage disabled */ }
+    document.querySelectorAll('[data-catalog-scheme-select]').forEach((select) => {
+      if (stored && select.querySelector(`option[value="${CSS.escape(stored)}"]`)) select.value = stored;
+      select.addEventListener('change', () => {
+        try {
+          if (select.value === 'basecoat') localStorage.removeItem(SCHEME_KEY);
+          else localStorage.setItem(SCHEME_KEY, select.value);
+        } catch (e) {
+          console.error('[catalog] Cannot store the colour scheme', e);
+          return;
+        }
+        location.reload();
+      });
+    });
+  };
+
   const init = () => {
     createLiveRegion();
     highlight();
+    initSchemeSelect();
   };
 
   const copy = async (button) => {
