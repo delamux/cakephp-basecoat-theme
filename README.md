@@ -689,6 +689,11 @@ Layout, radius and fonts stay Basecoat's. Bundled:
 - `gentelella-classic`: Gentelella 1.x, `#2A3F54` navy sidebar, `#1ABB9C` green, grey content; the
   dark mode is derived from the same palette.
 
+| Scheme (with `colorSchemeExtras`) | Light | Dark |
+|---|---|---|
+| `gentelella` | ![Gentelella v4 scheme, light mode](https://raw.githubusercontent.com/delamux/cakephp-basecoat-theme/main/docs/screenshots/scheme-gentelella-light.png) | ![Gentelella v4 scheme, dark mode](https://raw.githubusercontent.com/delamux/cakephp-basecoat-theme/main/docs/screenshots/scheme-gentelella-dark.png) |
+| `gentelella-classic` | ![Gentelella classic scheme, light mode](https://raw.githubusercontent.com/delamux/cakephp-basecoat-theme/main/docs/screenshots/scheme-gentelella-classic-light.png) | ![Gentelella classic scheme, dark mode](https://raw.githubusercontent.com/delamux/cakephp-basecoat-theme/main/docs/screenshots/scheme-gentelella-classic-dark.png) |
+
 Any other value is your own stylesheet:
 
 ```php
